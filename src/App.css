@@ -1005,3 +1005,175 @@ h1 {
 
 .card-clouds:hover { border-color: rgba(148, 163, 184, 0.6); }
 .card-clouds .btn-discover { background: rgba(148, 163, 184, 0.2); }
+
+/* =============================================================
+   📱 RESPONSIVE DESIGN - MEDIA QUERIES (MOBILE & TABLETTE)
+   ============================================================= */
+
+/* Cache les éléments mobiles par défaut sur PC */
+.menu-toggle-btn,
+.mobile-close-btn,
+.sidebar-overlay {
+  display: none;
+}
+
+.mobile-top-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* --- ÉCRANS DE MOINS DE 900PX (Smartphones et Tablettes en portrait) --- */
+@media (max-width: 900px) {
+  
+  /* Ajustement du conteneur principal */
+  .layout-container {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR DEVENUE MODALE GLISSANTE SUR MOBILE */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -280px; /* Cachée sur la gauche */
+    width: 260px;
+    height: 100vh;
+    z-index: 1000;
+    transition: left 0.3s ease-in-out;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(16px);
+  }
+
+  .sidebar.open {
+    left: 0; /* Glisse vers la droite à l'ouverture */
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 999;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Bouton d'ouverture du menu ☰ */
+  .menu-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 1.4rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* Bouton de fermeture ✕ dans la sidebar */
+  .mobile-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  /* TOP BAR MOBILE */
+  .main-content {
+    padding: 1rem;
+    overflow: visible;
+  }
+
+  .top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .top-right-actions {
+    flex-direction: column-reverse;
+    gap: 0.8rem;
+    width: 100%;
+  }
+
+  .search-container {
+    width: 100%;
+  }
+
+  .input-wrapper {
+    flex: 1;
+  }
+
+  .unit-toggle {
+    align-self: flex-end;
+  }
+
+  /* GRILLES MOBILE EN UNE SEULE COLONNE */
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 cartes par ligne au lieu de 3/4 */
+    gap: 10px;
+  }
+
+  .sun-card {
+    grid-column: span 2;
+  }
+
+  .forecast-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .discover-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Adaptation de la carte interactive */
+  .leaflet-container-custom {
+    height: 280px;
+  }
+
+  .map-page-container .leaflet-container-custom {
+    height: 400px;
+  }
+}
+
+/* --- TRES PETITS ÉCRANS (< 480px) --- */
+@media (max-width: 480px) {
+  .top-bar h1 {
+    font-size: 1.4rem;
+  }
+
+  .temp-main {
+    font-size: 3rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr; /* 1 seule carte par ligne */
+  }
+
+  .sun-card {
+    grid-column: span 1;
+  }
+
+  .forecast-grid {
+    grid-template-columns: 1fr;
+  }
+}

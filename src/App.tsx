@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import WeatherMap from './WeatherMap'
-import './App.css'
+import { useState } from 'react';
+import WeatherMap from './WeatherMap';
+import './App.css';
 
 interface ForecastItem {
   dt_txt: string;
@@ -18,7 +18,8 @@ const CITIES_BY_WEATHER = {
 };
 
 function App() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'discover' | 'map'>('dashboard'); // 👈 NOUVEAU : Onglet Map
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'discover' | 'map'>('dashboard');
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false); // 👈 NOUVEAU : Gestion du menu mobile
   const [city, setCity] = useState<string>(''); 
   const [weatherData, setWeatherData] = useState<any>(null); 
   const [forecastData, setForecastData] = useState<ForecastItem[]>([]);
@@ -89,6 +90,7 @@ function App() {
       setForecastData(dailyForecasts);
       setHourlyForecast(next24hForecasts);
       if (targetCity) setCity(targetCity);
+      setIsMenuOpen(false); // Ferme le menu après une recherche sur mobile
     } catch (err: any) {
       setError(err.message);
       setWeatherData(null);
@@ -211,16 +213,22 @@ function App() {
 
   return (
     <div className={`layout-container ${getThemeClass()}`}>
-      {/* SIDEBAR */}
-      <aside className="sidebar">
+      
+      {/* OVERLAY MOBILE (ferme le menu en cliquant à côté) */}
+      {isMenuOpen && <div className="sidebar-overlay" onClick={() => setIsMenuOpen(false)}></div>}
+
+      {/* SIDEBAR RESPONSIVE */}
+      <aside className={`sidebar ${isMenuOpen ? 'open' : ''}`}>
         <div className="brand">
           <div className="brand-header">
             <span className="brand-logo">🌤️</span>
             <span className="brand-name">Wizor</span>
           </div>
-          <div className="api-status">
-            <span className="status-dot"></span> API Connectée
-          </div>
+          <button className="mobile-close-btn" onClick={() => setIsMenuOpen(false)}>✕</button>
+        </div>
+
+        <div className="api-status">
+          <span className="status-dot"></span> API Connectée
         </div>
 
         {/* MENU */}
@@ -228,19 +236,19 @@ function App() {
           <div className="nav-title">Menu</div>
           <button 
             className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
-            onClick={() => setActiveTab('dashboard')}
+            onClick={() => { setActiveTab('dashboard'); setIsMenuOpen(false); }}
           >
             <span>🏠</span> Météo
           </button>
           <button 
             className={`nav-item ${activeTab === 'map' ? 'active' : ''}`}
-            onClick={() => setActiveTab('map')}
+            onClick={() => { setActiveTab('map'); setIsMenuOpen(false); }}
           >
             <span>🗺️</span> Carte Interactive
           </button>
           <button 
             className={`nav-item ${activeTab === 'discover' ? 'active' : ''}`}
-            onClick={() => setActiveTab('discover')}
+            onClick={() => { setActiveTab('discover'); setIsMenuOpen(false); }}
           >
             <span>🎲</span> Découverte Météo
           </button>
@@ -249,7 +257,7 @@ function App() {
         <div className="quick-cities">
           <div className="nav-title">Villes Rapides</div>
           {quickCities.map((c) => (
-            <button key={c} className="city-btn" onClick={() => fetchWeather(c)}>
+            <button key={c} className="city-btn" onClick={() => { fetchWeather(c); setIsMenuOpen(false); }}>
               🏙️ {c}
             </button>
           ))}
@@ -269,11 +277,16 @@ function App() {
       {/* CONTENU PRINCIPAL */}
       <main className="main-content">
         <header className="top-bar">
-          <h1>
-            {activeTab === 'dashboard' && 'Tableau de bord Météo'}
-            {activeTab === 'map' && 'Carte Interactive Mondiale'}
-            {activeTab === 'discover' && 'Exploration & Surprises'}
-          </h1>
+          <div className="mobile-top-header">
+            <button className="menu-toggle-btn" onClick={() => setIsMenuOpen(true)}>
+              ☰
+            </button>
+            <h1>
+              {activeTab === 'dashboard' && 'Tableau de bord'}
+              {activeTab === 'map' && 'Carte Interactive'}
+              {activeTab === 'discover' && 'Découverte'}
+            </h1>
+          </div>
           
           <div className="top-right-actions">
             <div className="unit-toggle">
@@ -433,8 +446,8 @@ function App() {
                     <div key={index} className="hourly-card">
                       <span className="hourly-time">{formatHour(item.dt)}</span>
                       <img 
-                        src={`https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png`} 
-                        alt="Icône heure" 
+                        src={`https://openweathermap.org/img/wn/${item.weather[0].icon}.png`} 
+                        alt={item.weather[0].description} 
                       />
                       <span className="hourly-temp">{Math.round(item.main.temp)}{unitSymbol}</span>
                       <span className="hourly-desc">{item.weather[0].description}</span>
@@ -487,7 +500,7 @@ function App() {
           <div className="discover-container">
             <div className="discover-hero">
               <h2>🎲 Envie de voyager ?</h2>
-              <p>Choisissez une ambiance et découvrez instantanément une ville dans le monde correspondant à ce climat !</p>
+              <p>Choisissez une ambiance et découvrez instantanément une ville correspondant à ce climat !</p>
             </div>
 
             <div className="discover-grid">
