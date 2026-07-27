@@ -4,24 +4,31 @@
   padding: 0;
 }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   background: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: #ffffff;
+  overflow-x: hidden;
 }
 
 .layout-container {
   display: flex;
   min-height: 100vh;
   width: 100%;
+  position: relative;
+  transition: background 0.8s ease;
 }
 
-/* 📍 SIDEBAR COMPLÈTE & OPTIMISÉE */
+/* 📍 SIDEBAR COMPLÈTE & OPTIMISÉE DESKTOP */
 .sidebar {
   width: 250px;
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 23, 42, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -29,15 +36,19 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.8rem;
-  flex-shrink: 0;
   min-height: 100vh;
   box-sizing: border-box;
+  transition: left 0.3s ease-in-out;
+  z-index: 100;
 }
 
 /* BRAND & STATUS API */
 .brand {
   padding-bottom: 1.2rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .brand-header {
@@ -204,6 +215,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  min-width: 0; /* Empêche le débordement sur mobile */
 }
 
 .top-bar {
@@ -215,13 +227,14 @@ body {
   gap: 1rem;
 }
 
-h1 {
+.top-bar h1 {
   font-size: 1.8rem;
-  font-weight: 800;
+  font-weight: 700;
+  color: #ffffff;
   margin: 0;
-  background: linear-gradient(to right, #ffffff, #94a3b8);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  line-height: 1.3;
+  padding-bottom: 4px;
+  overflow: visible;
 }
 
 .top-right-actions {
@@ -390,7 +403,7 @@ h1 {
 .weather-icon-large {
   width: 110px;
   height: 110px;
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4)) brightness(1.15);
 }
 
 .temp-main {
@@ -573,48 +586,33 @@ h1 {
 }
 
 .forecast-desc {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: #cbd5e1;
   text-transform: capitalize;
   margin-top: 4px;
 }
 
-/* -------------------------------------------------------------
-   1. CORRECTION DES LETTRES COUPÉES (p, g, y, j, q) DANS LES TITRES
-   ------------------------------------------------------------- */
-.top-bar h1 {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #ffffff;
-  margin: 0;
-  /* line-height suffisant + padding-bottom pour éviter de couper le bas des lettres */
-  line-height: 1.3;
-  padding-bottom: 4px;
-  overflow: visible;
-}
-
-
-/* -------------------------------------------------------------
-   2. CORRECTION DES CARTES HEURE PAR HEURE QUI SE COGNENT
-   ------------------------------------------------------------- */
+/* CARTE HEURE PAR HEURE */
 .hourly-section {
   width: 100%;
   overflow: hidden;
+  margin-bottom: 0.5rem;
 }
 
 .hourly-slider {
   display: flex;
-  gap: 16px; /* Espace fluide entre chaque carte */
+  gap: 16px;
   overflow-x: auto;
-  padding: 12px 8px 16px 8px; /* Breathing room tout autour des cartes */
+  padding: 12px 8px 16px 8px;
   scroll-behavior: smooth;
 }
 
 .hourly-card {
   min-width: 100px;
   max-width: 110px;
-  flex-shrink: 0; /* Empêche les cartes de s'écraser */
-  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  background: rgba(30, 41, 59, 0.5);
+  backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 14px 10px;
@@ -623,18 +621,18 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .hourly-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(30, 41, 59, 0.8);
 }
 
 .hourly-time {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: #38bdf8;
 }
@@ -652,14 +650,17 @@ h1 {
 }
 
 .hourly-desc {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #94a3b8;
   text-align: center;
   text-transform: capitalize;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
 }
 
-/* Personnalisation de la barre de défilement horizontale */
 .hourly-slider::-webkit-scrollbar {
   height: 6px;
 }
@@ -675,23 +676,16 @@ h1 {
 }
 
 .hourly-slider::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(56, 189, 248, 0.5);
 }
 
-
-
-
-/* AJOUT D'ETAPES : WIDGET TENUE & PRÉVISIONS HEURE PAR HEURE, THEMES DYNAMIQUES ET CARTE INTERACTIVE */
-
-
-/* Colonne contenant la carte Hero et le widget tenue */
+/* WIDGET TENUE */
 .hero-column {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-/* 👕 STYLES DU WIDGET TENUE */
 .outfit-card {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(99, 102, 241, 0.12) 100%);
   border: 1px solid rgba(56, 189, 248, 0.25);
@@ -736,138 +730,28 @@ h1 {
   line-height: 1.3;
 }
 
-/* Légère augmentation de la taille du texte des prévisions */
-.forecast-desc {
-  font-size: 0.8rem;
-}
-
-/* Amélioration visuelle de l'icône météo principale */
-.weather-icon-large {
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4)) brightness(1.15);
-}
-
-/* ⏳ STYLES PRÉVISIONS HEURE PAR HEURE (24H) */
-.hourly-section {
-  margin-bottom: 0.5rem;
-}
-
-.hourly-slider {
-  display: flex;
-  gap: 1rem;
-  overflow-x: auto;
-  padding-bottom: 0.8rem;
-  scroll-behavior: smooth;
-}
-
-/* Personnalisation de la barre de défilement */
-.hourly-slider::-webkit-scrollbar {
-  height: 6px;
-}
-
-.hourly-slider::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-}
-
-.hourly-slider::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-}
-
-.hourly-slider::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.5);
-}
-
-.hourly-card {
-  min-width: 100px;
-  background: rgba(30, 41, 59, 0.5);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 1rem 0.8rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: all 0.3s ease;
-}
-
-.hourly-card:hover {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(56, 189, 248, 0.4);
-  transform: translateY(-4px);
-}
-
-.hourly-time {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #38bdf8;
-}
-
-.hourly-card img {
-  width: 50px;
-  height: 50px;
-  margin: 4px 0;
-}
-
-.hourly-temp {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.hourly-desc {
-  font-size: 0.72rem;
-  color: #94a3b8;
-  text-align: center;
-  text-transform: capitalize;
-  margin-top: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 90px;
-}
-
-/* 🎨 THÈMES DYNAMIQUES D'ARRIÈRE-PLAN */
-.layout-container {
-  transition: background 0.8s ease;
-}
-
-/* Thème Soleil */
+/* 🎨 THÈMES DYNAMIQUES */
 .layout-container.theme-sunny {
-  background: radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.15) 0%, rgba(15, 23, 42, 1) 70%),
-              radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 1) 70%),
-              #0f172a;
+  background: radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.15) 0%, rgba(15, 23, 42, 1) 70%), #0f172a;
 }
 
-/* Thème Nuit */
 .layout-container.theme-night {
-  background: radial-gradient(circle at 50% 10%, rgba(99, 102, 241, 0.2) 0%, rgba(15, 23, 42, 1) 75%),
-              radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, rgba(15, 23, 42, 1) 70%),
-              #090d16;
+  background: radial-gradient(circle at 50% 10%, rgba(99, 102, 241, 0.2) 0%, rgba(15, 23, 42, 1) 75%), #090d16;
 }
 
-/* Thème Pluie */
 .layout-container.theme-rain {
-  background: radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.18) 0%, rgba(15, 23, 42, 1) 70%),
-              radial-gradient(circle at 10% 90%, rgba(71, 85, 105, 0.25) 0%, rgba(15, 23, 42, 1) 70%),
-              #0b1120;
+  background: radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.18) 0%, rgba(15, 23, 42, 1) 70%), #0b1120;
 }
 
-/* Thème Nuageux */
 .layout-container.theme-clouds {
-  background: radial-gradient(circle at 70% 30%, rgba(100, 116, 139, 0.2) 0%, rgba(15, 23, 42, 1) 70%),
-              radial-gradient(circle at 30% 80%, rgba(56, 189, 248, 0.08) 0%, rgba(15, 23, 42, 1) 70%),
-              #0f172a;
+  background: radial-gradient(circle at 70% 30%, rgba(100, 116, 139, 0.2) 0%, rgba(15, 23, 42, 1) 70%), #0f172a;
 }
 
-/* Thème Neige */
 .layout-container.theme-snow {
-  background: radial-gradient(circle at 50% 20%, rgba(224, 242, 254, 0.2) 0%, rgba(15, 23, 42, 1) 75%),
-              radial-gradient(circle at 80% 80%, rgba(186, 230, 253, 0.12) 0%, rgba(15, 23, 42, 1) 70%),
-              #0f172a;
+  background: radial-gradient(circle at 50% 20%, rgba(224, 242, 254, 0.2) 0%, rgba(15, 23, 42, 1) 75%), #0f172a;
 }
 
-/* 🗺️ STYLES CARTE INTERACTIVE LEAFLET */
+/* 🗺️ LEAFLET MAP */
 .leaflet-container-custom {
   width: 100%;
   height: 380px;
@@ -883,9 +767,7 @@ h1 {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
-.map-dashboard-card {
-  margin-bottom: 0.5rem;
-}
+.map-dashboard-card { margin-bottom: 0.5rem; }
 
 .map-page-container {
   display: flex;
@@ -893,9 +775,7 @@ h1 {
   gap: 1rem;
 }
 
-.map-page-container .leaflet-container-custom {
-  height: 600px;
-}
+.map-page-container .leaflet-container-custom { height: 600px; }
 
 .map-instruction {
   color: #94a3b8;
@@ -907,14 +787,7 @@ h1 {
   display: inline-block;
 }
 
-
-
-
-
-
-/* AJOUT NOUVELLE PAGE DECOUVERTE */
-
-/* 🎲 PAGE DÉCOUVERTE */
+/* 🎲 DÉCOUVERTE */
 .discover-container {
   display: flex;
   flex-direction: column;
@@ -922,16 +795,8 @@ h1 {
   margin-top: 1rem;
 }
 
-.discover-hero h2 {
-  font-size: 1.8rem;
-  color: #f8fafc;
-  margin-bottom: 0.5rem;
-}
-
-.discover-hero p {
-  color: #94a3b8;
-  font-size: 1rem;
-}
+.discover-hero h2 { font-size: 1.8rem; color: #f8fafc; margin-bottom: 0.5rem; }
+.discover-hero p { color: #94a3b8; font-size: 1rem; }
 
 .discover-grid {
   display: grid;
@@ -949,7 +814,7 @@ h1 {
   flex-direction: column;
   align-items: flex-start;
   cursor: pointer;
-  transition: all 0.35 ease;
+  transition: all 0.35s ease;
   position: relative;
   overflow: hidden;
 }
@@ -959,23 +824,9 @@ h1 {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 
-.discover-icon {
-  font-size: 2.8rem;
-  margin-bottom: 1rem;
-}
-
-.discover-card h3 {
-  font-size: 1.2rem;
-  color: #ffffff;
-  margin: 0 0 0.5rem 0;
-}
-
-.discover-card p {
-  font-size: 0.85rem;
-  color: #94a3b8;
-  line-height: 1.4;
-  margin-bottom: 1.5rem;
-}
+.discover-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+.discover-card h3 { font-size: 1.2rem; color: #ffffff; margin: 0 0 0.5rem 0; }
+.discover-card p { font-size: 0.85rem; color: #94a3b8; line-height: 1.4; margin-bottom: 1.5rem; }
 
 .btn-discover {
   margin-top: auto;
@@ -990,27 +841,16 @@ h1 {
   transition: all 0.2s ease;
 }
 
-/* Thèmes spécifiques pour chaque carte */
 .card-sunny:hover { border-color: rgba(245, 158, 11, 0.6); }
-.card-sunny .btn-discover { background: rgba(245, 158, 11, 0.2); }
-
 .card-night:hover { border-color: rgba(139, 92, 246, 0.6); }
-.card-night .btn-discover { background: rgba(139, 92, 246, 0.2); }
-
 .card-rain:hover { border-color: rgba(14, 165, 233, 0.6); }
-.card-rain .btn-discover { background: rgba(14, 165, 233, 0.2); }
-
 .card-snow:hover { border-color: rgba(224, 242, 254, 0.6); }
-.card-snow .btn-discover { background: rgba(224, 242, 254, 0.2); }
-
 .card-clouds:hover { border-color: rgba(148, 163, 184, 0.6); }
-.card-clouds .btn-discover { background: rgba(148, 163, 184, 0.2); }
 
 /* =============================================================
-   📱 RESPONSIVE DESIGN - MEDIA QUERIES (MOBILE & TABLETTE)
+   📱 RESPONSIVE DESIGN MOBILE & TABLETTE
    ============================================================= */
 
-/* Cache les éléments mobiles par défaut sur PC */
 .menu-toggle-btn,
 .mobile-close-btn,
 .sidebar-overlay {
@@ -1023,33 +863,27 @@ h1 {
   gap: 12px;
 }
 
-/* --- ÉCRANS DE MOINS DE 900PX (Smartphones et Tablettes en portrait) --- */
-@media (max-width: 900px) {
+/* MOBILE (< 900px) */
+@media screen and (max-width: 900px) {
   
-  /* Ajustement du conteneur principal */
   .layout-container {
     flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow-x: hidden;
   }
 
-  /* SIDEBAR DEVENUE MODALE GLISSANTE SUR MOBILE */
+  /* Rangement du menu de côté sur mobile */
   .sidebar {
     position: fixed;
     top: 0;
-    left: -280px; /* Cachée sur la gauche */
+    left: -280px;
     width: 260px;
     height: 100vh;
     z-index: 1000;
-    transition: left 0.3s ease-in-out;
+    background: rgba(15, 23, 42, 0.98);
     box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(16px);
   }
 
   .sidebar.open {
-    left: 0; /* Glisse vers la droite à l'ouverture */
+    left: 0;
   }
 
   .sidebar-overlay {
@@ -1064,7 +898,6 @@ h1 {
     backdrop-filter: blur(4px);
   }
 
-  /* Bouton d'ouverture du menu ☰ */
   .menu-toggle-btn {
     display: flex;
     align-items: center;
@@ -1079,7 +912,6 @@ h1 {
     cursor: pointer;
   }
 
-  /* Bouton de fermeture ✕ dans la sidebar */
   .mobile-close-btn {
     display: flex;
     align-items: center;
@@ -1091,10 +923,8 @@ h1 {
     cursor: pointer;
   }
 
-  /* TOP BAR MOBILE */
   .main-content {
     padding: 1rem;
-    overflow: visible;
   }
 
   .top-bar {
@@ -1117,18 +947,25 @@ h1 {
     flex: 1;
   }
 
+  .input-wrapper input {
+    width: 100%;
+  }
+
+  .input-wrapper input:focus {
+    width: 100%;
+  }
+
   .unit-toggle {
     align-self: flex-end;
   }
 
-  /* GRILLES MOBILE EN UNE SEULE COLONNE */
   .dashboard-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .metrics-grid {
-    grid-template-columns: repeat(2, 1fr); /* 2 cartes par ligne au lieu de 3/4 */
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
   }
 
@@ -1136,16 +973,26 @@ h1 {
     grid-column: span 2;
   }
 
+  .forecast-section-full {
+    grid-column: span 1;
+  }
+
   .forecast-grid {
-    grid-template-columns: repeat(2, 1fr);
+    flex-direction: column;
     gap: 10px;
+  }
+
+  .forecast-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.2rem;
   }
 
   .discover-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Adaptation de la carte interactive */
   .leaflet-container-custom {
     height: 280px;
   }
@@ -1155,8 +1002,8 @@ h1 {
   }
 }
 
-/* --- TRES PETITS ÉCRANS (< 480px) --- */
-@media (max-width: 480px) {
+/* PETITS ÉCRANS (< 480px) */
+@media screen and (max-width: 480px) {
   .top-bar h1 {
     font-size: 1.4rem;
   }
@@ -1166,14 +1013,17 @@ h1 {
   }
 
   .metrics-grid {
-    grid-template-columns: 1fr; /* 1 seule carte par ligne */
+    grid-template-columns: 1fr;
   }
 
   .sun-card {
     grid-column: span 1;
+    flex-direction: column;
+    gap: 1rem;
   }
 
-  .forecast-grid {
-    grid-template-columns: 1fr;
+  .sun-divider {
+    width: 80%;
+    height: 1px;
   }
 }
